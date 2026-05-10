@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YTrey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F6F4EF;
+  --warm: #EDEAE3;
+  --black: #1A1A1A;
+  --text: #1A1A1A;
+  --muted: rgba(26,26,26,.45);
+  --soft: rgba(26,26,26,.6);
+  --faint: rgba(26,26,26,.06);
+  --border: rgba(26,26,26,.1);
+  --gold: #8A7560;
+  --gold-light: rgba(138,117,96,.15);
+  --gold-dark: #5A4A3A;
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 6px;
+  --nav-h: 60px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body { background: var(--cream); font-family: var(--sans); color: var(--text); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+a { text-decoration: none; color: inherit; }
+
+.nav {
+  position: sticky; top: 0; z-index: 900;
+  height: var(--nav-h);
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 24px; gap: 0;
+}
+.nav-logo { font-family: var(--serif); font-size: 18px; font-weight: 400; letter-spacing: .04em; margin-right: 32px; flex-shrink: 0; }
+.nav-tabs { display: flex; gap: 0; flex: 1; overflow-x: auto; }
+.nav-tab {
+  padding: 0 16px; height: var(--nav-h);
+  display: flex; align-items: center;
+  font-size: 13px; font-weight: 400; color: var(--muted);
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+  cursor: pointer; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none;
+  font-family: var(--sans);
+}
+.nav-tab:hover { color: var(--black); }
+.nav-tab.active { color: var(--black); border-bottom-color: var(--gold); font-weight: 500; }
+.nav-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.backend-dot { width: 8px; height: 8px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+.backend-dot.ok { background: #2D7D46; }
+
+.page { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+.page-sm { max-width: 720px; margin: 0 auto; padding: 32px 24px 80px; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.h1 { font-family: var(--serif); font-size: clamp(26px, 4vw, 40px); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; }
+.h2 { font-family: var(--serif); font-size: 20px; font-weight: 400; letter-spacing: -.01em; }
+.h3 { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.subtitle { font-size: 15px; color: var(--soft); line-height: 1.6; }
+
+.card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 24px; }
+.card + .card { margin-top: 16px; }
+
+input[type=text], input[type=url], input[type=password], select, textarea {
+  width: 100%; font-family: var(--sans); font-size: 14px;
+  background: #fff; color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-light); }
+label { display: block; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 22px; border-radius: var(--radius);
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  letter-spacing: .03em; border: none; cursor: pointer;
+  transition: all .2s; white-space: nowrap;
+}
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-gold:hover { background: var(--gold-dark); }
+.btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { background: var(--faint); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-danger { background: #DC2626; color: #fff; }
+
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 500; letter-spacing: .04em; }
+.badge-gold { background: var(--gold-light); color: var(--gold-dark); }
+.badge-green { background: rgba(45,125,70,.1); color: #2D7D46; }
+.badge-gray { background: var(--faint); color: var(--muted); }
+.badge-blue { background: rgba(37,99,235,.08); color: #1D4ED8; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pill { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 99px; font-size: 11px; color: var(--muted); background: var(--faint); border: 1px solid var(--border); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--faint); }
+
+.input-group { display: flex; gap: 10px; }
+.input-group input { flex: 1; }
+
+.stream-log {
+  font-family: var(--mono); font-size: 12px; color: var(--soft);
+  background: var(--faint); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+  min-height: 56px; max-height: 180px; overflow-y: auto; white-space: pre-wrap;
+}
+.log-line { display: block; padding: 1px 0; }
+.log-error { color: #DC2626; }
+.log-done { color: #2D7D46; }
+
+.result-box { display: none; }
+.result-box.visible { display: block; }
+
+.tx-viewer { font-size: 14px; line-height: 1.8; color: var(--text); max-height: 380px; overflow-y: auto; padding: 18px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.tx-viewer p { margin-bottom: 1em; }
+
+.pattern-out { font-size: 14px; line-height: 1.7; padding: 20px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.pattern-out h2 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin: 18px 0 8px; }
+.pattern-out h3 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+.pattern-out ul, .pattern-out ol { padding-left: 20px; margin-bottom: 12px; }
+.pattern-out li { margin-bottom: 4px; }
+.pattern-out p { margin-bottom: 10px; }
+.pattern-out strong { font-weight: 600; }
+.pattern-out hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+.select-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; animation: spin .7s linear infinite; display: none; }
+.loading .spinner { display: inline-block; }
+.loading .btn-label { display: none; }
+
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 12px 20px; border-radius: var(--radius); font-size: 13px; font-weight: 500; color: #fff; background: var(--black); box-shadow: 0 4px 20px rgba(0,0,0,.2); animation: toastIn .3s ease; }
+.toast.success { background: #2D7D46; }
+.toast.error { background: #DC2626; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mt-6 { margin-top: 24px; }
+.mt-8 { margin-top: 32px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.text-muted { color: var(--muted); }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.w-full { width: 100%; }
+.hidden { display: none !important; }
+
+/* no-backend overlay */
+#noBackendBanner {
+  background: #FEF3C7; border: 1px solid #F59E0B; border-radius: var(--radius);
+  padding: 12px 18px; font-size: 13px; color: #92400E;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+
+/* source detail */
+.source-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+.drive-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.drive-row:last-child { border-bottom: none; }
+
+@media (max-width: 768px) {
+  .source-grid { grid-template-columns: 1fr !important; }
+  .select-grid { grid-template-columns: 1fr !important; }
+  .input-group { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-logo">YTrey</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('single')">Single Video</button>
+    <button class="nav-tab" onclick="showTab('library')">Library</button>
+    <button class="nav-tab" onclick="showTab('config')">Config</button>
+  </div>
+  <div class="nav-right">
+    <span id="backendStatus" style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 14px;border:1px solid var(--border);border-radius:99px;">
+      <span class="backend-dot" id="backendDot"></span>
+      <span id="backendLabel">No server</span>
+    </span>
+  </div>
+</nav>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== SINGLE VIDEO ===== -->
+<div class="tab-panel active" id="tab-single">
+<div class="page-sm">
+
+  <div class="mt-8 mb-6">
+    <h1 class="h1">YouTube Transcript</h1>
+    <p class="subtitle mt-2">Extract, search, and export transcripts from any video or audio source.</p>
+    <div class="pills mt-3">
+      <span class="pill">Timestamped segments</span>
+      <span class="pill">TXT · SRT · VTT</span>
+      <span class="pill">AI patterns</span>
+    </div>
+  </div>
+
+  <div id="noBackendBanner" style="display:none;">
+    ⚠ No local server configured. Go to <strong>Config</strong> tab and enter your tunnel URL.
+  </div>
+
+  <div class="card">
+    <label for="urlInput">Video or audio URL</label>
+    <div class="input-group mt-2">
+      <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off" autofocus>
+      <button class="btn btn-gold" id="transcribeBtn" onclick="startTranscribe()">
+        <span class="spinner"></span>
+        <span class="btn-label">Get Transcript</span>
+      </button>
+    </div>
+
+    <div class="select-grid mt-4">
+      <div>
+        <label>Language</label>
+        <select id="langSelect">
+          <option value="auto">Auto-detect</option>
+          <option value="pl">Polish (pl)</option>
+          <option value="en">English (en)</option>
+          <option value="de">German (de)</option>
+          <option value="fr">French (fr)</option>
+          <option value="es">Spanish (es)</option>
+          <option value="uk">Ukrainian (uk)</option>
+        </select>
+      </div>
+      <div>
+        <label>Model</label>
+        <select id="modelSelect">
+          <option value="large-v3-turbo">large-v3-turbo</option>
+          <option value="large-v3">large-v3</option>
+          <option value="medium">medium</option>
+          <option value="small">small</option>
+        </select>
+      </div>
+      <div>
+        <label>Backend</label>
+        <select id="backendSelect">
+          <option value="whisper-cpp">whisper-cpp</option>
+          <option value="faster-whisper">faster-whisper</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-4" style="flex-wrap:wrap;align-items:center;">
+      <div style="flex:1;min-width:160px;">
+        <label>Run pattern after</label>
+        <select id="patternSelect"><option value="">None</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-box mt-4" id="streamBox">
+    <div class="stream-log" id="streamLog"></div>
+  </div>
+
+  <div class="result-box mt-4" id="resultBox">
+    <div class="card">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="h2" id="resultTitle">Transcript ready</h2>
+          <p class="text-sm text-muted mt-1" id="resultMeta"></p>
+        </div>
+        <div class="flex gap-2" id="downloadBtns"></div>
+      </div>
+      <div class="tx-viewer" id="txViewer"></div>
+      <div id="patternResult" class="hidden mt-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="h3" id="patternLabel">Pattern output</span>
+          <button class="btn btn-ghost btn-sm" onclick="copyEl('patternOut')">Copy</button>
+        </div>
+        <div class="pattern-out" id="patternOut"></div>
+      </div>
+      <div class="flex gap-2 mt-4" style="flex-wrap:wrap;" id="actionRow">
+        <select id="extraPatternSelect" style="flex:1;min-width:160px;max-width:220px;"></select>
+        <button class="btn btn-ghost btn-sm" onclick="runExtraPattern()">Run pattern</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== LIBRARY ===== -->
+<div class="tab-panel" id="tab-library">
+<div class="page">
+
+  <div class="flex items-center justify-between mt-8 mb-6">
+    <div>
+      <h1 class="h1">Library</h1>
+      <p class="subtitle mt-1" id="libSubtitle">Loading...</p>
+    </div>
+    <button class="btn btn-gold" onclick="showTab('single')">+ New transcript</button>
+  </div>
+
+  <div id="libEmpty" class="card hidden" style="text-align:center;padding:60px;">
+    <p class="text-muted">No transcripts yet.</p>
+  </div>
+
+  <div class="card" style="padding:0;" id="libTable">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Platform</th>
+            <th>Method</th>
+            <th>Lang</th>
+            <th>Segments</th>
+            <th>Patterns</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="libBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== SOURCE DETAIL ===== -->
+<div class="tab-panel" id="tab-source">
+<div class="page">
+  <div class="mt-6 mb-2">
+    <button class="text-sm text-muted" style="background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" onclick="showTab('library')">← Library</button>
+  </div>
+
+  <div class="flex items-center justify-between mt-4 mb-6" style="flex-wrap:wrap;gap:12px;">
+    <div>
+      <h1 class="h1" id="srcTitle" style="font-size:clamp(22px,3vw,34px);">—</h1>
+      <div class="pills mt-2" id="srcPills"></div>
+    </div>
+    <div class="flex gap-2" style="flex-wrap:wrap;" id="srcDlBtns"></div>
+  </div>
+
+  <div class="source-grid" id="sourceGrid">
+    <div>
+      <!-- transcript -->
+      <div class="card" style="padding:0;">
+        <div class="flex items-center justify-between" style="padding:16px 20px;border-bottom:1px solid var(--border);">
+          <span class="h3">Transcript</span>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost btn-sm" onclick="srcSwitchView('clean')" id="vClean" style="font-weight:600;">Clean</button>
+            <button class="btn btn-ghost btn-sm" onclick="srcSwitchView('ts')" id="vTs">Timestamped</button>
+          </div>
+        </div>
+        <div class="tx-viewer" id="srcTxClean" style="max-height:500px;border:none;border-radius:0;"></div>
+        <div class="tx-viewer hidden" id="srcTxTs" style="max-height:500px;border:none;border-radius:0;font-family:var(--mono);font-size:12px;line-height:1.9;"></div>
+      </div>
+
+      <!-- pattern outputs -->
+      <div id="srcPatternCards"></div>
+
+      <!-- run pattern -->
+      <div class="card mt-4" id="srcRunCard">
+        <div class="h3 mb-3">Run a pattern</div>
+        <div class="flex gap-2">
+          <select id="srcPatternSel" style="flex:1;"></select>
+          <button class="btn btn-gold" onclick="srcRunPattern()" id="srcRunBtn">Run</button>
+        </div>
+        <div class="stream-log hidden mt-3" id="srcPatLog"></div>
+        <div class="pattern-out hidden mt-3" id="srcPatOut"></div>
+      </div>
+    </div>
+
+    <!-- meta panel -->
+    <div>
+      <div class="card" style="position:sticky;top:calc(60px + 16px);">
+        <div class="h3 mb-4">Metadata</div>
+        <div id="srcMetaRows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== CONFIG ===== -->
+<div class="tab-panel" id="tab-config">
+<div class="page-sm">
+
+  <div class="mt-8 mb-6">
+    <h1 class="h1">Config</h1>
+    <p class="subtitle mt-2">Connect this app to your local YTrey server via a tunnel.</p>
+  </div>
+
+  <div class="card">
+    <div class="h3 mb-4">Local server URL</div>
+    <p class="text-sm text-muted mb-3">
+      Run <code style="font-family:var(--mono);font-size:12px;background:var(--faint);padding:2px 6px;border-radius:4px;">ngrok http 7779</code> or
+      <code style="font-family:var(--mono);font-size:12px;background:var(--faint);padding:2px 6px;border-radius:4px;">cloudflared tunnel --url http://localhost:7779</code>
+      on your Mac, then paste the public URL below.
+    </p>
+    <label>Tunnel URL</label>
+    <div class="input-group mt-2">
+      <input type="url" id="tunnelInput" placeholder="https://xxxx.ngrok-free.app" autocomplete="off">
+      <button class="btn btn-gold" onclick="saveBackend()">Save</button>
+    </div>
+    <div class="flex items-center gap-2 mt-3" id="pingResult" style="font-size:13px;color:var(--muted);"></div>
+  </div>
+
+  <div class="card mt-4">
+    <div class="h3 mb-4">How it works</div>
+    <ol style="padding-left:20px;font-size:13px;line-height:2;color:var(--soft);">
+      <li>Install and start YTrey locally: <code style="font-family:var(--mono);font-size:11px;background:var(--faint);padding:1px 5px;border-radius:3px;">python3 dashboard/app.py</code></li>
+      <li>Open a tunnel to port 7779 (ngrok or Cloudflare Tunnel)</li>
+      <li>Paste the tunnel URL above and press Save</li>
+      <li>Transcribe from anywhere — all processing runs on your Mac</li>
+    </ol>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ---- State ----
+let backendUrl = localStorage.getItem('ytrey_backend') || '';
+let currentSourceId = null;
+let allPatterns = [];
+
+// ---- Init ----
+document.addEventListener('DOMContentLoaded', () => {
+  if (backendUrl) {
+    document.getElementById('tunnelInput').value = backendUrl;
+    checkBackend();
+    loadPatterns();
+  } else {
+    setBackendStatus(false);
+  }
+});
+
+// ---- Tab routing ----
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const tabs = ['single','library','source','config'];
+  const navTabs = document.querySelectorAll('.nav-tab');
+  const map = {single:0, library:1, source:1, config:2};
+  if (map[name] !== undefined) navTabs[map[name]].classList.add('active');
+
+  if (name === 'library') loadLibrary();
+  if (name === 'single' && !backendUrl) document.getElementById('noBackendBanner').style.display = 'flex';
+  else document.getElementById('noBackendBanner').style.display = 'none';
+}
+
+// ---- Backend helpers ----
+function api(path, opts) {
+  if (!backendUrl) return Promise.reject(new Error('No server URL configured'));
+  return fetch(backendUrl + path, opts);
+}
+
+function setBackendStatus(ok, label) {
+  const dot = document.getElementById('backendDot');
+  const lbl = document.getElementById('backendLabel');
+  dot.className = 'backend-dot' + (ok ? ' ok' : '');
+  lbl.textContent = label || (ok ? 'Server online' : 'No server');
+}
+
+function checkBackend() {
+  api('/library').then(r => {
+    if (r.ok) setBackendStatus(true);
+    else setBackendStatus(false, 'Error ' + r.status);
+  }).catch(() => setBackendStatus(false, 'Unreachable'));
+}
+
+function saveBackend() {
+  const val = document.getElementById('tunnelInput').value.trim().replace(/\/$/, '');
+  if (!val) return;
+  backendUrl = val;
+  localStorage.setItem('ytrey_backend', val);
+  const res = document.getElementById('pingResult');
+  res.textContent = 'Checking...';
+  fetch(val + '/library').then(r => {
+    if (r.ok) {
+      res.innerHTML = '<span style="color:#2D7D46;">✓ Connected</span>';
+      setBackendStatus(true);
+      loadPatterns();
+      toast('Server connected', 'success');
+    } else {
+      res.innerHTML = '<span style="color:#DC2626;">✗ Server returned ' + r.status + '</span>';
+      setBackendStatus(false, 'Error');
+    }
+  }).catch(() => {
+    res.innerHTML = '<span style="color:#DC2626;">✗ Unreachable — check tunnel is running</span>';
+    setBackendStatus(false, 'Unreachable');
+  });
+}
+
+// ---- Patterns ----
+function loadPatterns() {
+  // Fetch patterns list from backend (we'll parse the index page)
+  // Instead, expose a /api/patterns route — but we don't have one.
+  // Fall back: populate from library page later, or just ping the index.
+  // For now prime from a known endpoint — /source/ listing won't help.
+  // We'll add a simple workaround: expose patterns via the existing /process endpoint
+  // by checking a source. Skip for now; user can type pattern name manually.
+  // Actually: we can GET / and parse the select options... but that's HTML.
+  // Best: add GET /api/patterns to Flask. For now, hardcode common ones.
+  allPatterns = ['car-listicle', 'create-chapters', 'summarize', 'extract-quotes'];
+  populatePatternSelects();
+}
+
+function populatePatternSelects() {
+  ['patternSelect','extraPatternSelect','srcPatternSel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cur = el.value;
+    if (id === 'patternSelect') el.innerHTML = '<option value="">None</option>';
+    else el.innerHTML = '';
+    allPatterns.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p; o.textContent = p;
+      el.appendChild(o);
+    });
+    if (cur) el.value = cur;
+  });
+}
+
+// ---- Single Video ----
+function startTranscribe() {
+  if (!backendUrl) { toast('Configure server URL in Config tab', 'error'); return; }
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { toast('Enter a URL', 'error'); return; }
+
+  const btn = document.getElementById('transcribeBtn');
+  btn.classList.add('loading');
+  document.getElementById('streamBox').classList.add('visible');
+  document.getElementById('resultBox').classList.remove('visible');
+  document.getElementById('streamLog').innerHTML = '';
+
+  const form = new FormData();
+  form.append('url', url);
+  form.append('language', document.getElementById('langSelect').value);
+  form.append('model', document.getElementById('modelSelect').value);
+  form.append('backend', document.getElementById('backendSelect').value);
+  form.append('pattern', document.getElementById('patternSelect').value);
+
+  fetch(backendUrl + '/transcribe', { method: 'POST', body: form })
+    .then(resp => {
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      function pump() {
+        reader.read().then(({ done, value }) => {
+          if (done) { btn.classList.remove('loading'); return; }
+          buf += decoder.decode(value, { stream: true });
+          const events = buf.split('\n\n');
+          buf = events.pop();
+          events.forEach(e => handleSSE(e));
+          pump();
+        });
+      }
+      pump();
+    })
+    .catch(e => { btn.classList.remove('loading'); toast(e.message, 'error'); });
+}
+
+function handleSSE(raw) {
+  const lines = raw.trim().split('\n');
+  let event = 'message', data = '';
+  lines.forEach(l => {
+    if (l.startsWith('event: ')) event = l.slice(7);
+    if (l.startsWith('data: ')) { try { data = JSON.parse(l.slice(6)); } catch { data = l.slice(6); } }
+  });
+  const log = document.getElementById('streamLog');
+  if (event === 'status') {
+    const line = document.createElement('span');
+    line.className = 'log-line'; line.textContent = '> ' + data;
+    log.appendChild(line); log.scrollTop = log.scrollHeight;
+  } else if (event === 'error') {
+    const line = document.createElement('span');
+    line.className = 'log-line log-error'; line.textContent = 'ERROR: ' + data;
+    log.appendChild(line); toast(data, 'error');
+  } else if (event === 'done') {
+    currentSourceId = data;
+    loadResult(data);
+    const line = document.createElement('span');
+    line.className = 'log-line log-done'; line.textContent = '✓ Saved: ' + data;
+    log.appendChild(line); toast('Transcript saved', 'success');
+  } else if (event === 'pattern_done') {
+    loadPatternOutput(currentSourceId, data, 'patternOut', 'patternLabel', 'patternResult');
+  }
+}
+
+function loadResult(sourceId) {
+  api('/source/' + sourceId + '/json')
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('resultTitle').textContent = d.title || sourceId;
+      document.getElementById('resultMeta').textContent =
+        `${d.platform} · ${d.method} · ${d.language_code} · ${d.segment_count} segments`;
+      const tx = document.getElementById('txViewer');
+      tx.innerHTML = '';
+      (d.clean || '').split('\n\n').forEach(p => {
+        if (!p.trim()) return;
+        const el = document.createElement('p'); el.textContent = p; tx.appendChild(el);
+      });
+      const btns = document.getElementById('downloadBtns');
+      btns.innerHTML = `
+        <a href="${backendUrl}/download/${sourceId}/clean" class="btn btn-ghost btn-sm" target="_blank">TXT</a>
+        <a href="${backendUrl}/download/${sourceId}/timestamped" class="btn btn-ghost btn-sm" target="_blank">Timestamped</a>
+        <a href="${backendUrl}/download/${sourceId}/raw" class="btn btn-ghost btn-sm" target="_blank">Raw</a>
+      `;
+      document.getElementById('resultBox').classList.add('visible');
+    });
+}
+
+function loadPatternOutput(sourceId, pattern, outId, labelId, wrapId) {
+  api('/source/' + sourceId + '/pattern/' + pattern)
+    .then(r => r.json())
+    .then(d => {
+      if (!d.html) return;
+      document.getElementById(labelId).textContent = pattern;
+      document.getElementById(outId).innerHTML = d.html;
+      document.getElementById(wrapId).classList.remove('hidden');
+    });
+}
+
+function runExtraPattern() {
+  if (!currentSourceId) { toast('No transcript loaded', 'error'); return; }
+  const pattern = document.getElementById('extraPatternSelect').value;
+  toast('Running ' + pattern + '...');
+  api('/process/' + currentSourceId, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({pattern})
+  }).then(r => r.json()).then(d => {
+    if (!d.ok) { toast(d.error, 'error'); return; }
+    toast(pattern + ' done', 'success');
+    loadPatternOutput(currentSourceId, pattern, 'patternOut', 'patternLabel', 'patternResult');
+  });
+}
+
+// ---- Library ----
+function loadLibrary() {
+  if (!backendUrl) {
+    document.getElementById('libSubtitle').textContent = 'No server configured';
+    document.getElementById('libTable').style.display = 'none';
+    document.getElementById('libEmpty').classList.remove('hidden');
+    return;
+  }
+  fetch(backendUrl + '/library')
+    .then(r => r.text())
+    .then(html => {
+      // Parse the HTML table from Flask's /library response
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const rows = doc.querySelectorAll('tbody tr');
+      document.getElementById('libSubtitle').textContent = rows.length + ' processed source' + (rows.length !== 1 ? 's' : '');
+      const body = document.getElementById('libBody');
+      body.innerHTML = '';
+      if (!rows.length) {
+        document.getElementById('libTable').style.display = 'none';
+        document.getElementById('libEmpty').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('libTable').style.display = '';
+      document.getElementById('libEmpty').classList.add('hidden');
+      rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (!cells.length) return;
+        const fk = cells[0].querySelector('.text-xs')?.textContent?.trim() || '';
+        const title = cells[0].querySelector('[style*="font-weight"]')?.textContent?.trim() || fk;
+        const platform = cells[1].textContent.trim();
+        const method = cells[2].textContent.trim();
+        const lang = cells[3].textContent.trim();
+        const segs = cells[4].textContent.trim();
+        const patterns = [...cells[5].querySelectorAll('.badge')].map(b => b.textContent.trim());
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight:500;font-size:13px;">${esc(title)}</div>
+            <div class="text-xs text-muted mt-1" style="font-family:var(--mono);">${esc(fk)}</div>
+          </td>
+          <td><span class="badge badge-gray">${esc(platform)}</span></td>
+          <td><span class="badge badge-${method === 'captions' ? 'green' : 'blue'}">${esc(method)}</span></td>
+          <td><code style="font-size:12px;">${esc(lang)}</code></td>
+          <td>${esc(segs)}</td>
+          <td>${patterns.map(p => `<span class="badge badge-gold" style="margin:1px;">${esc(p)}</span>`).join('')}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="openSource('${esc(fk)}')">View</button></td>
+        `;
+        body.appendChild(tr);
+      });
+    })
+    .catch(() => {
+      document.getElementById('libSubtitle').textContent = 'Could not load library';
+    });
+}
+
+// ---- Source detail ----
+function openSource(sourceId) {
+  currentSourceId = sourceId;
+  showTab('source');
+  document.getElementById('srcTitle').textContent = '…';
+  document.getElementById('srcPills').innerHTML = '';
+  document.getElementById('srcPatternCards').innerHTML = '';
+  document.getElementById('srcPatLog').classList.add('hidden');
+  document.getElementById('srcPatOut').classList.add('hidden');
+  document.getElementById('srcTxClean').innerHTML = '';
+  document.getElementById('srcTxTs').innerHTML = '';
+
+  api('/source/' + sourceId + '/json')
+    .then(r => r.json())
+    .then(d => {
+      document.getElementById('srcTitle').textContent = d.title || sourceId;
+      document.getElementById('srcPills').innerHTML = `
+        <span class="pill">${esc(d.platform)}</span>
+        <span class="pill">${esc(d.method)}</span>
+        <span class="pill">${esc(d.language_code)}</span>
+        <span class="pill">${esc(String(d.segment_count))} segments</span>
+      `;
+      document.getElementById('srcDlBtns').innerHTML = `
+        <a href="${backendUrl}/download/${sourceId}/clean" class="btn btn-ghost btn-sm" target="_blank">TXT</a>
+        <a href="${backendUrl}/download/${sourceId}/timestamped" class="btn btn-ghost btn-sm" target="_blank">Timestamped</a>
+        <a href="${backendUrl}/download/${sourceId}/raw" class="btn btn-ghost btn-sm" target="_blank">Raw</a>
+      `;
+      const clean = document.getElementById('srcTxClean');
+      clean.innerHTML = '';
+      (d.clean || '').split('\n\n').forEach(p => {
+        if (!p.trim()) return;
+        const el = document.createElement('p'); el.textContent = p; clean.appendChild(el);
+      });
+      const ts = document.getElementById('srcTxTs');
+      ts.innerHTML = '';
+      (d.timestamped || '').split('\n').forEach(line => {
+        const el = document.createElement('div'); el.textContent = line; ts.appendChild(el);
+      });
+
+      // Meta rows
+      const meta = [
+        ['Platform', d.platform],
+        ['Method', d.method],
+        ['Language', d.language_code],
+        ['Segments', d.segment_count],
+      ];
+      document.getElementById('srcMetaRows').innerHTML = meta.map(([k,v]) => `
+        <div class="drive-row">
+          <span class="text-sm text-muted">${esc(k)}</span>
+          <span class="text-sm">${esc(String(v))}</span>
+        </div>
+      `).join('');
+    });
+
+  // Load pattern outputs from source page HTML
+  fetch(backendUrl + '/source/' + sourceId)
+    .then(r => r.text())
+    .then(html => {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      const cards = document.getElementById('srcPatternCards');
+      doc.querySelectorAll('[id^="pcard-"]').forEach(card => {
+        const pname = card.id.replace('pcard-', '');
+        const content = card.querySelector('[id^="pout-"]')?.innerHTML || '';
+        const div = document.createElement('div');
+        div.className = 'card mt-4';
+        div.style.padding = '0';
+        div.innerHTML = `
+          <div class="flex items-center justify-between" style="padding:16px 20px;border-bottom:1px solid var(--border);">
+            <span class="h3">${esc(pname)}</span>
+            <div class="flex gap-2">
+              <a href="${backendUrl}/download/${sourceId}/${pname}.md" class="btn btn-ghost btn-sm" target="_blank">Download</a>
+              <button class="btn btn-ghost btn-sm" onclick="copyEl('srcpout-${esc(pname)}')">Copy</button>
+            </div>
+          </div>
+          <div class="pattern-out" id="srcpout-${esc(pname)}" style="padding:20px;">${content}</div>
+        `;
+        cards.appendChild(div);
+      });
+    });
+}
+
+function srcSwitchView(v) {
+  document.getElementById('srcTxClean').classList.toggle('hidden', v !== 'clean');
+  document.getElementById('srcTxTs').classList.toggle('hidden', v !== 'ts');
+  document.getElementById('vClean').style.fontWeight = v === 'clean' ? '600' : '400';
+  document.getElementById('vTs').style.fontWeight = v === 'ts' ? '600' : '400';
+}
+
+function srcRunPattern() {
+  if (!currentSourceId) return;
+  const pattern = document.getElementById('srcPatternSel').value;
+  const btn = document.getElementById('srcRunBtn');
+  const log = document.getElementById('srcPatLog');
+  const out = document.getElementById('srcPatOut');
+  btn.disabled = true; btn.textContent = 'Running...';
+  log.classList.remove('hidden');
+  log.textContent = '> Running ' + pattern + '...';
+
+  api('/process/' + currentSourceId, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({pattern})
+  }).then(r => r.json()).then(d => {
+    btn.disabled = false; btn.textContent = 'Run';
+    if (!d.ok) { log.textContent = 'ERROR: ' + d.error; return; }
+    log.textContent = '> Done.';
+    api('/source/' + currentSourceId + '/pattern/' + pattern)
+      .then(r => r.json()).then(pd => {
+        out.innerHTML = pd.html || '';
+        out.classList.remove('hidden');
+      });
+    toast(pattern + ' done', 'success');
+  });
+}
+
+// ---- Utils ----
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function copyEl(id) {
+  const text = document.getElementById(id)?.innerText || '';
+  navigator.clipboard.writeText(text).then(() => toast('Copied', 'success'));
+}
+
+function toast(msg, type='') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  document.getElementById('toastContainer').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+</script>
+</body>
+</html>
